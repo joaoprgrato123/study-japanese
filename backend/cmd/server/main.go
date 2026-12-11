@@ -41,10 +41,10 @@ func main() {
 	roleRepo := role.NewRoleRepository(pool)
 
 	// services
-	userService := user.NewUserService(userRepo)
+	roleService := role.NewRoleService(roleRepo)
+	userService := user.NewUserService(userRepo, roleService)
 	sessionService := session.NewSessionService(sessionRepo)
 	characterService := character.NewCharacterService(characterRepo)
-	roleService := role.NewRoleService(roleRepo)
 
 	// handlers
 	userHandler := user.NewUserHandler(userService, sessionService)

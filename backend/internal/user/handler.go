@@ -39,7 +39,7 @@ func (h *UserHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	httputil.WriteJSON(w, http.StatusCreated, UserResponse{ID: u.ID, Email: u.Email})
+	httputil.WriteJSON(w, http.StatusCreated, toUserResponse(u))
 }
 
 func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {
@@ -73,7 +73,7 @@ func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteLaxMode,
 	})
 
-	httputil.WriteJSON(w, http.StatusOK, UserResponse{ID: u.ID, Email: u.Email})
+	httputil.WriteJSON(w, http.StatusOK, toUserResponse(u))
 }
 
 func (h *UserHandler) Logout(w http.ResponseWriter, r *http.Request) {
@@ -106,5 +106,5 @@ func (h *UserHandler) Me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	httputil.WriteJSON(w, http.StatusOK, UserResponse{ID: u.ID, Email: u.Email})
+	httputil.WriteJSON(w, http.StatusOK, toMeResponse(u))
 }
