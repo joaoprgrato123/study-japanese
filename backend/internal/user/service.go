@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/joaoprgrato123/study-japanese/internal/role"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -22,11 +23,15 @@ type UserService interface {
 }
 
 type userService struct {
-	repo UserRepository
+	repo  UserRepository
+	roles role.RoleService
 }
 
-func NewUserService(repo UserRepository) UserService {
-	return &userService{repo: repo}
+func NewUserService(repo UserRepository, roles role.RoleService) UserService {
+	return &userService{
+		repo:  repo,
+		roles: roles,
+	}
 }
 
 func (s *userService) Register(ctx context.Context, email, password string) (User, error) {
@@ -72,5 +77,21 @@ func (s *userService) Login(ctx context.Context, email, password string) (User, 
 }
 
 func (s *userService) GetByID(ctx context.Context, id int64) (User, error) {
-	return s.repo.GetByID(ctx, id)
+
+	// get user details
+	u, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		return User{}, fmt.Errorf("getting user %d: %w", id, err)
+	}
+
+	// get user roles
+	roles, err := s.roles.GetUserRoles(ctx, id)
+	if err != nil {
+		return User{}, fmt.Errorf("getting roles for user %d: %w", id, err)
+	}
+
+	// append the roles to the user struct
+	u.Roles = roles
+	return u, nil
+
 }
